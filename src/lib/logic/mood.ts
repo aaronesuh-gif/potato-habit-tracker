@@ -11,6 +11,7 @@ export type MoodResult = {
   mood: Mood
   image: PotatoImage
   todayCounts: boolean
+  yesterdayMissed: boolean
   streak: number
 }
 
@@ -35,5 +36,5 @@ export function getMood(args: {
     if (m === 12 && d >= 20 && d <= 26) image = 'christmas'
     else if (current >= 30) image = 'flower'
   }
-  return { mood, image, todayCounts, streak: current }
+  return { mood, image, todayCounts, yesterdayMissed, streak: current }
 }
