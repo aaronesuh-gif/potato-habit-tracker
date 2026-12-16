@@ -46,3 +46,21 @@ export function repeatLabel(t: Pick<Task, 'frequency' | 'days_of_week' | 'weekly
   if (t.frequency === 'weekly') return `${t.weekly_target ?? 1}× a week`
   return WEEKDAYS.filter((d) => t.days_of_week?.includes(d.value)).map((d) => d.name).join(', ')
 }
+
+export type Completion = {
+  id?: string
+  user_id?: string
+  task_id: string
+  local_date: string // YYYY-MM-DD in the user's time zone
+  xp_earned: number
+}
+
+export type StreakRule = 'any' | 'all'
+
+export type Profile = {
+  id?: string
+  display_name?: string | null
+  timezone: string
+  week_starts_on: number // 0 = Sunday, 1 = Monday
+  streak_rule: StreakRule
+}
