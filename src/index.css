@@ -1,0 +1,30 @@
+@import "tailwindcss";
+
+@theme {
+  --color-paper: #FBF6EC;
+  --color-ink: #2B2118;
+  --color-tan: #D9A85B;
+  --color-done: #7FB77E;
+  --color-streak: #F28C38;
+  --color-sad: #7A9CC6;
+  --font-heading: "Gaegu", "Patrick Hand", cursive;
+  --font-body: "Nunito", system-ui, sans-serif;
+  --shadow-hard: 3px 3px 0 #2B2118;
+}
+
+html, body, #root { min-height: 100%; }
+body {
+  margin: 0;
+  background-color: var(--color-paper);
+  background-image: radial-gradient(rgba(43, 33, 24, 0.12) 1px, transparent 1px);
+  background-size: 20px 20px;
+  color: var(--color-ink);
+  font-family: var(--font-body);
+}
+h1, h2, h3, .font-heading { font-family: var(--font-heading); font-weight: 700; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+}
+
+@keyframes potatoFade { from { opacity: 0; } to { opacity: 1; } }
