@@ -1,8 +1,9 @@
+import { Link } from 'react-router-dom'
 import DoodleCard from '../components/DoodleCard'
 import PotatoAvatar from '../components/PotatoAvatar'
 import { useAuth } from '../hooks/useAuth'
 
-// Placeholder until Phase 5. Log out lives here temporarily; it moves to the Me page in Phase 7.
+// Placeholder until Phase 5. Manage tasks and Log out live here temporarily; they move to the Me page in Phase 7.
 export default function Today() {
   const { user, signOut } = useAuth()
   return (
@@ -17,6 +18,10 @@ export default function Today() {
           </div>
         </div>
       </DoodleCard>
+      <Link to="/tasks"
+        className="block w-full rounded-xl border-2 border-ink bg-tan py-3 text-center font-heading text-2xl shadow-hard">
+        Manage tasks
+      </Link>
       <button onClick={signOut}
         className="w-full rounded-xl border-2 border-ink bg-white py-3 font-heading text-2xl shadow-hard">
         Log out
