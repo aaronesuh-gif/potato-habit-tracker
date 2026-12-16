@@ -1,10 +1,9 @@
 import { useEffect, useState } from 'react'
-import happy from '../assets/potato/happy.svg'
-import sad from '../assets/potato/sad.svg'
-import flower from '../assets/potato/flower.svg'
-import christmas from '../assets/potato/christmas.svg'
+import happy from '../assets/potato/happy.png'
+import sad from '../assets/potato/sad.png'
+import flower from '../assets/potato/flower.png'
+import christmas from '../assets/potato/christmas.png'
 
-// To use the real art, drop happy.png etc. into assets/potato and change these imports to .png.
 const IMAGES = { happy, sad, flower, christmas }
 export type PotatoMood = keyof typeof IMAGES
 
