@@ -72,3 +72,8 @@ $$;
 create trigger on_auth_user_created
   after insert on auth.users
   for each row execute function public.handle_new_user();
+
+-- Let logged-in users reach the tables (RLS still limits them to their own rows).
+-- Newer Supabase projects don't grant this automatically. Anonymous users get nothing.
+grant usage on schema public to authenticated;
+grant select, insert, update, delete on profiles, tasks, completions to authenticated;
