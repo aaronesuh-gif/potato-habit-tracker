@@ -1,0 +1,48 @@
+export type Frequency = 'daily' | 'weekly' | 'days_of_week'
+
+export type Task = {
+  id: string
+  user_id: string
+  title: string
+  category: string
+  emoji: string | null
+  frequency: Frequency
+  days_of_week: number[] | null // 0 = Sunday ... 6 = Saturday
+  weekly_target: number | null
+  xp_value: number
+  archived: boolean
+  sort_order: number
+  created_at: string
+}
+
+export type TaskInput = Pick<
+  Task,
+  'title' | 'category' | 'emoji' | 'frequency' | 'days_of_week' | 'weekly_target' | 'xp_value'
+>
+
+export const PRESET_CATEGORIES = [
+  { key: 'leetcode', label: 'LeetCode' },
+  { key: 'study', label: 'Study' },
+  { key: 'reading', label: 'Reading' },
+  { key: 'other', label: 'Other' },
+] as const
+
+export const categoryLabel = (key: string) =>
+  PRESET_CATEGORIES.find((c) => c.key === key)?.label ?? key
+
+// Monday-first display order; values match JS getDay() (0 = Sunday)
+export const WEEKDAYS = [
+  { value: 1, short: 'M', name: 'Mon' },
+  { value: 2, short: 'T', name: 'Tue' },
+  { value: 3, short: 'W', name: 'Wed' },
+  { value: 4, short: 'T', name: 'Thu' },
+  { value: 5, short: 'F', name: 'Fri' },
+  { value: 6, short: 'S', name: 'Sat' },
+  { value: 0, short: 'S', name: 'Sun' },
+]
+
+export function repeatLabel(t: Pick<Task, 'frequency' | 'days_of_week' | 'weekly_target'>) {
+  if (t.frequency === 'daily') return 'every day'
+  if (t.frequency === 'weekly') return `${t.weekly_target ?? 1}× a week`
+  return WEEKDAYS.filter((d) => t.days_of_week?.includes(d.value)).map((d) => d.name).join(', ')
+}
