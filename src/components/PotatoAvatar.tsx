@@ -7,10 +7,10 @@ import christmas from '../assets/potato/christmas.png'
 const IMAGES = { happy, sad, flower, christmas }
 export type PotatoMood = keyof typeof IMAGES
 
-type Props = { mood: PotatoMood; size?: number; bounce?: boolean; className?: string }
+type Props = { mood: PotatoMood; size?: number; bounceKey?: number; className?: string }
 
 /** Shows the potato for a mood, with a short cross-fade when it changes. */
-export default function PotatoAvatar({ mood, size = 140, bounce = false, className = '' }: Props) {
+export default function PotatoAvatar({ mood, size = 140, bounceKey = 0, className = '' }: Props) {
   const [shown, setShown] = useState(mood)
   const [prev, setPrev] = useState<PotatoMood | null>(null)
 
@@ -24,7 +24,8 @@ export default function PotatoAvatar({ mood, size = 140, bounce = false, classNa
 
   return (
     <div
-      className={`relative shrink-0 ${bounce ? 'animate-bounce' : ''} ${className}`}
+      key={bounceKey} // changing the key replays the one-shot bounce
+      className={`relative shrink-0 ${bounceKey > 0 ? 'potato-bounce' : ''} ${className}`}
       style={{ width: size, height: size }}
     >
       {prev && (

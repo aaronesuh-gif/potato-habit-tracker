@@ -28,3 +28,28 @@ h1, h2, h3, .font-heading { font-family: var(--font-heading); font-weight: 700; 
 }
 
 @keyframes potatoFade { from { opacity: 0; } to { opacity: 1; } }
+
+@keyframes potatoBounce {
+  0% { transform: translateY(0) scale(1); }
+  35% { transform: translateY(-14px) scale(1.06, 0.96); }
+  70% { transform: translateY(0) scale(0.96, 1.04); }
+  100% { transform: translateY(0) scale(1); }
+}
+.potato-bounce { animation: potatoBounce 300ms ease-out; }
+
+@keyframes floatUp {
+  0% { opacity: 0; transform: translateY(0); }
+  20% { opacity: 1; }
+  100% { opacity: 0; transform: translateY(-36px); }
+}
+.float-up { animation: floatUp 900ms ease-out forwards; }
+
+@keyframes scribble { to { stroke-dashoffset: 0; } }
+.scribble { stroke-dasharray: 90; stroke-dashoffset: 90; animation: scribble 250ms ease-out forwards; }
+
+@keyframes confettiFall {
+  0% { transform: translate3d(0, -20px, 0) rotate(0deg); opacity: 1; }
+  100% { transform: translate3d(var(--dx), 105vh, 0) rotate(var(--rot)); opacity: 1; }
+}
+@keyframes popIn { 0% { transform: scale(0.6); opacity: 0; } 60% { transform: scale(1.08); opacity: 1; } 100% { transform: scale(1); } }
+.pop-in { animation: popIn 300ms ease-out; }
