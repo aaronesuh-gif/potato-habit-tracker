@@ -15,7 +15,7 @@ import { categoryLabel, repeatLabel, type Task } from '../lib/types'
 function BackButton() {
   const navigate = useNavigate()
   return (
-    <button onClick={() => navigate('/')} aria-label="Back"
+    <button onClick={() => navigate('/me')} aria-label="Back"
       className="flex h-11 w-11 items-center justify-center rounded-full border-2 border-ink bg-white text-2xl shadow-hard">
       ‹
     </button>
