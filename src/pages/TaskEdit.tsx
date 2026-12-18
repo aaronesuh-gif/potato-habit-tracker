@@ -1,5 +1,5 @@
 import { useEffect, useState, type FormEvent } from 'react'
-import { useNavigate, useParams } from 'react-router-dom'
+import { useLocation, useNavigate, useParams } from 'react-router-dom'
 import PotatoAvatar from '../components/PotatoAvatar'
 import { useToast } from '../components/Toast'
 import { useTaskMutations, useTasks } from '../hooks/useTasks'
@@ -15,6 +15,8 @@ export default function TaskEdit() {
   const { id } = useParams()
   const isNew = !id
   const navigate = useNavigate()
+  // return to wherever this screen was opened from
+  const backTo = (useLocation().state as { from?: string } | null)?.from ?? '/tasks'
   const toast = useToast()
   const { data: tasks = [], isLoading } = useTasks()
   const { create, update, remove } = useTaskMutations()
@@ -29,6 +31,7 @@ export default function TaskEdit() {
   const [days, setDays] = useState<number[]>([1, 2, 3, 4, 5])
   const [weeklyTarget, setWeeklyTarget] = useState(3)
   const [xp, setXp] = useState(10)
+  const [dueDate, setDueDate] = useState('')
   const [err, setErr] = useState('')
   const [loaded, setLoaded] = useState(isNew)
 
@@ -42,6 +45,7 @@ export default function TaskEdit() {
     setDays(existing.days_of_week ?? [1, 2, 3, 4, 5])
     setWeeklyTarget(existing.weekly_target ?? 1)
     setXp(existing.xp_value)
+    setDueDate(existing.due_date ?? '')
     setLoaded(true)
   }, [existing, loaded])
 
@@ -60,6 +64,7 @@ export default function TaskEdit() {
   function buildInput(): TaskInput | null {
     if (!title.trim()) { setErr('Give your task a name'); return null }
     if (frequency === 'days_of_week' && days.length === 0) { setErr('Pick at least one day'); return null }
+    if (frequency === 'once' && !dueDate) { setErr('Pick a due date'); return null }
     setErr('')
     return {
       title: title.trim(),
@@ -69,6 +74,8 @@ export default function TaskEdit() {
       days_of_week: frequency === 'days_of_week' ? [...days].sort() : null,
       weekly_target: frequency === 'weekly' ? weeklyTarget : null,
       xp_value: xp,
+      // only sent for one-time tasks, so other saves work even without the column
+      ...(frequency === 'once' ? { due_date: dueDate } : {}),
     }
   }
 
@@ -79,7 +86,7 @@ export default function TaskEdit() {
     try {
       if (isNew) await create.mutateAsync(input)
       else await update.mutateAsync({ id: id!, patch: input })
-      navigate('/tasks')
+      navigate(backTo)
     } catch { /* toast shown by the mutation */ }
   }
 
@@ -104,7 +111,7 @@ export default function TaskEdit() {
   return (
     <main className="mx-auto max-w-[430px] p-4 pb-10">
       <header className="mb-4 flex items-center gap-3">
-        <button onClick={() => navigate('/tasks')} aria-label="Back"
+        <button onClick={() => navigate(backTo)} aria-label="Back"
           className="flex h-11 w-11 items-center justify-center rounded-full border-2 border-ink bg-white text-2xl shadow-hard">‹</button>
         <h1 className="text-4xl">{isNew ? 'New task' : 'Edit task'}</h1>
       </header>
@@ -153,14 +160,23 @@ export default function TaskEdit() {
 
           <div>
             <p className="mb-2 font-bold">Repeat</p>
-            <div className="grid grid-cols-3 overflow-hidden rounded-xl border-2 border-ink">
-              {([['daily', 'Every day'], ['days_of_week', 'Certain days'], ['weekly', 'X a week']] as const).map(([v, label]) => (
+            <div className="grid grid-cols-4 overflow-hidden rounded-xl border-2 border-ink">
+              {([['daily', 'Every day'], ['days_of_week', 'Certain days'], ['weekly', 'X a week'], ['once', 'Due date']] as const).map(([v, label]) => (
                 <button type="button" key={v} onClick={() => setFrequency(v)} aria-pressed={frequency === v}
                   className={`py-3 font-bold ${frequency === v ? 'bg-tan' : 'bg-[#FFFDF8]'} ${v !== 'daily' ? 'border-l-2 border-ink' : ''}`}>
                   {label}
                 </button>
               ))}
             </div>
+
+            {frequency === 'once' && (
+              <div className="mt-3">
+                <label htmlFor="due" className="mb-1 block font-bold">Due on</label>
+                <input id="due" type="date" className={inputCls} value={dueDate}
+                  onChange={(e) => setDueDate(e.target.value)} />
+                <p className="mt-1 text-sm opacity-70">One-time task: it goes away when you check it off.</p>
+              </div>
+            )}
 
             {frequency === 'days_of_week' && (
               <div className="mt-3 flex justify-between">

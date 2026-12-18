@@ -7,7 +7,7 @@ import { useToggleCompletion } from '../hooks/useCompletions'
 import { useStats } from '../hooks/useStats'
 import { addDays, dateRange, weekdayOf } from '../lib/logic/dates'
 import { dayInfo } from '../lib/logic/dayStatus'
-import { isCompleted, isDue } from '../lib/logic/due'
+import { finishedOn, isCompleted, isDue } from '../lib/logic/due'
 import { xpForDay } from '../lib/logic/xp'
 import { categoryLabel } from '../lib/types'
 
@@ -123,16 +123,20 @@ export default function Calendar() {
             <ul>
               {dayTasks.map((t) => {
                 const done = isCompleted(t.id, shown, completions)
+                // a one-time task finished on a later day can't be checked a second time
+                const finished = finishedOn(t, completions)
+                const doneLater = !done && !!finished
                 return (
                   <li key={t.id}>
-                    <button onClick={() => toggle(t, shown)} aria-pressed={done}
+                    <button onClick={() => toggle(t, shown)} aria-pressed={done} disabled={doneLater}
                       className="flex w-full items-center gap-3 py-2 text-left">
                       <span className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full border-2 border-ink ${done ? 'bg-done' : 'bg-white'}`}>
                         {done && <span aria-hidden>✓</span>}
                       </span>
                       <span className={`flex-1 ${done ? '' : 'opacity-80'}`}>
                         {t.emoji ? `${t.emoji} ` : ''}{t.title}
-                        <span className="block text-xs opacity-60">{categoryLabel(t.category)}{t.archived ? ' · archived' : ''}</span>
+                        <span className="block text-xs opacity-60">{categoryLabel(t.category)}{t.archived ? ' · archived' : ''}
+                          {doneLater ? ` · done ${format(parseISO(finished!), 'MMM d')}` : ''}</span>
                       </span>
                       <span className="font-heading text-xl text-[#8A6420]">+{t.xp_value}</span>
                     </button>

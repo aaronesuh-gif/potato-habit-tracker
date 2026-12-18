@@ -1,4 +1,4 @@
-export type Frequency = 'daily' | 'weekly' | 'days_of_week'
+export type Frequency = 'daily' | 'weekly' | 'days_of_week' | 'once'
 
 export type Task = {
   id: string
@@ -10,6 +10,7 @@ export type Task = {
   days_of_week: number[] | null // 0 = Sunday ... 6 = Saturday
   weekly_target: number | null
   xp_value: number
+  due_date?: string | null // YYYY-MM-DD, only for 'once' tasks
   archived: boolean
   sort_order: number
   created_at: string
@@ -17,7 +18,7 @@ export type Task = {
 
 export type TaskInput = Pick<
   Task,
-  'title' | 'category' | 'emoji' | 'frequency' | 'days_of_week' | 'weekly_target' | 'xp_value'
+  'title' | 'category' | 'emoji' | 'frequency' | 'days_of_week' | 'weekly_target' | 'xp_value' | 'due_date'
 >
 
 export const PRESET_CATEGORIES = [
@@ -41,7 +42,11 @@ export const WEEKDAYS = [
   { value: 0, short: 'S', name: 'Sun' },
 ]
 
-export function repeatLabel(t: Pick<Task, 'frequency' | 'days_of_week' | 'weekly_target'>) {
+const shortDate = (ds: string) =>
+  new Date(`${ds}T00:00:00Z`).toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' })
+
+export function repeatLabel(t: Pick<Task, 'frequency' | 'days_of_week' | 'weekly_target' | 'due_date'>) {
+  if (t.frequency === 'once') return t.due_date ? `due ${shortDate(t.due_date)}` : 'one time'
   if (t.frequency === 'daily') return 'every day'
   if (t.frequency === 'weekly') return `${t.weekly_target ?? 1}× a week`
   return WEEKDAYS.filter((d) => t.days_of_week?.includes(d.value)).map((d) => d.name).join(', ')

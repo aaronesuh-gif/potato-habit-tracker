@@ -8,12 +8,29 @@ export const createdDate = (task: Pick<Task, 'created_at'>, timeZone: string) =>
 export const isCompleted = (taskId: string, date: string, completions: Completion[]) =>
   completions.some((c) => c.task_id === taskId && c.local_date === date)
 
+/** The day a one-time task was finished, or undefined while it's still open. */
+export function finishedOn(task: Task, completions: Completion[]): string | undefined {
+  if (task.frequency !== 'once') return undefined
+  let first: string | undefined
+  for (const c of completions) {
+    if (c.task_id === task.id && (!first || c.local_date < first)) first = c.local_date
+  }
+  return first
+}
+
 /** Is this task due on this date? Archived tasks and tasks created later never are. */
 export function isDue(task: Task, date: string, completions: Completion[], profile: Profile): boolean {
   if (task.archived) return false
   if (createdDate(task, profile.timezone) > date) return false
 
   if (task.frequency === 'daily') return true
+
+  // one-time: counts from its due date until it's done, and on the day it was done (even if early)
+  if (task.frequency === 'once') {
+    const finished = finishedOn(task, completions)
+    if (finished === date) return true
+    return date >= (task.due_date ?? date) && (!finished || date < finished)
+  }
 
   if (task.frequency === 'days_of_week') {
     // weekday of a plain date, 0 = Sunday

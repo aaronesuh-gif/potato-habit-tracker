@@ -151,3 +151,26 @@ describe('dates and time zones', () => {
     expect(computeStreaks([t], c, profile(), '2026-11-02').current).toBe(3)
   })
 })
+
+describe('one-time tasks', () => {
+  const t = task({ frequency: 'once', due_date: TUE })
+
+  it('is not due before its due date, and stays due while overdue', () => {
+    expect(isDue(t, MON, [], profile())).toBe(false)
+    expect(isDue(t, TUE, [], profile())).toBe(true)
+    expect(isDue(t, WED, [], profile())).toBe(true)
+  })
+  it('stops being due after it is done', () => {
+    const c = [done(t, TUE)]
+    expect(isDue(t, TUE, c, profile())).toBe(true)
+    expect(isDue(t, WED, c, profile())).toBe(false)
+  })
+  it('counts on the day it was done early, and not on the due date', () => {
+    const c = [done(t, MON)]
+    expect(isDue(t, MON, c, profile())).toBe(true)
+    expect(isDue(t, TUE, c, profile())).toBe(false)
+  })
+  it('finishing late keeps the earlier overdue days', () => {
+    expect(dayStatus(TUE, WED, [t], [done(t, WED)], profile())).toBe('none')
+  })
+})

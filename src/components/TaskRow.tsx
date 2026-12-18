@@ -7,9 +7,10 @@ type Props = {
   done: boolean
   onToggle: () => void
   weekly?: { done: number; target: number }
+  overdue?: boolean
 }
 
-export default function TaskRow({ task, done, onToggle, weekly }: Props) {
+export default function TaskRow({ task, done, onToggle, weekly, overdue }: Props) {
   const [floatKey, setFloatKey] = useState(0)
 
   function click() {
@@ -43,7 +44,9 @@ export default function TaskRow({ task, done, onToggle, weekly }: Props) {
                 {weekly.done} of {weekly.target} this week
               </div>
             ) : (
-              <p className="truncate text-sm opacity-70">{categoryLabel(task.category)} · {repeatLabel(task)}</p>
+              <p className={`truncate text-sm ${overdue ? 'font-bold text-[#B5483A]' : 'opacity-70'}`}>
+                {categoryLabel(task.category)} · {overdue ? 'overdue, ' : ''}{repeatLabel(task)}
+              </p>
             )}
           </div>
 

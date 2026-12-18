@@ -9,7 +9,9 @@ import {
 import { CSS } from '@dnd-kit/utilities'
 import DoodleCard from '../components/DoodleCard'
 import PotatoAvatar from '../components/PotatoAvatar'
+import { useCompletions } from '../hooks/useCompletions'
 import { useTaskMutations, useTasks } from '../hooks/useTasks'
+import { finishedOn } from '../lib/logic/due'
 import { categoryLabel, repeatLabel, type Task } from '../lib/types'
 
 function BackButton() {
@@ -60,8 +62,10 @@ function TaskCard({ task, sortable }: { task: Task; sortable: boolean }) {
 export default function Tasks() {
   const { data: tasks = [], isLoading, error } = useTasks()
   const { reorder } = useTaskMutations()
-  const active = tasks.filter((t) => !t.archived)
-  const archived = tasks.filter((t) => t.archived)
+  const { data: completions = [] } = useCompletions()
+  const open = tasks.filter((t) => !finishedOn(t, completions))
+  const active = open.filter((t) => !t.archived)
+  const archived = open.filter((t) => t.archived)
 
   const sensors = useSensors(
     useSensor(PointerSensor, { activationConstraint: { distance: 4 } }),

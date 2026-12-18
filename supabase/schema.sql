@@ -15,10 +15,11 @@ create table tasks (
   title text not null,
   category text not null default 'other',
   emoji text,
-  frequency text not null,                 -- 'daily' | 'weekly' | 'days_of_week'
+  frequency text not null,                 -- 'daily' | 'weekly' | 'days_of_week' | 'once'
   days_of_week int[],
   weekly_target int default 1,
   xp_value int not null default 10,
+  due_date date,                           -- only for 'once' tasks
   archived boolean not null default false,
   sort_order int not null default 0,
   created_at timestamptz not null default now()
